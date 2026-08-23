@@ -394,21 +394,26 @@
         <aside class="ingredient-panel">
           <div class="ingredient-panel__heading">
             <h2>Ingredients</h2>
-            <div class="recipe-scaler" role="group" aria-label="Multiply recipe ingredients">
-              <span>Scale</span>
-              <button type="button" aria-pressed="true" data-recipe-scale="1">1×</button>
-              <button type="button" aria-pressed="false" data-recipe-scale="2">2×</button>
-              <button type="button" aria-pressed="false" data-recipe-scale="3">3×</button>
-            </div>
-            <form class="custom-scale" data-custom-scale-form>
-              <label for="custom-recipe-scale">Custom</label>
-              <div class="custom-scale__field">
-                <input id="custom-recipe-scale" name="scale" type="number" min="0.01" max="100" step="any" inputmode="decimal" placeholder="0.75" aria-describedby="custom-scale-help" data-custom-scale-input />
-                <span aria-hidden="true">×</span>
+            <div class="scale-control">
+              <p class="scale-control__label">Scale recipe</p>
+              <div class="recipe-scaler" role="group" aria-label="Scale recipe">
+                <button type="button" aria-label="Scale recipe to one half" aria-pressed="false" data-recipe-scale="0.5">½×</button>
+                <button type="button" aria-label="Scale recipe to three quarters" aria-pressed="false" data-recipe-scale="0.75">¾×</button>
+                <button type="button" aria-pressed="true" data-recipe-scale="1">1×</button>
+                <button type="button" aria-pressed="false" data-recipe-scale="2">2×</button>
+                <button type="button" aria-pressed="false" data-recipe-scale="3">3×</button>
+                <button class="recipe-scaler__other" type="button" aria-expanded="false" aria-controls="custom-scale-panel" aria-pressed="false" data-custom-scale-toggle>Other</button>
               </div>
-              <button type="submit">Apply</button>
-            </form>
-            <p class="custom-scale__help" id="custom-scale-help" data-scale-status aria-live="polite">Use a preset or enter any value from 0.01 to 100.</p>
+              <form class="custom-scale-panel" id="custom-scale-panel" data-custom-scale-form hidden>
+                <label for="custom-recipe-scale">Custom</label>
+                <div class="custom-scale__field">
+                  <input id="custom-recipe-scale" name="scale" type="number" min="0.01" max="100" step="any" inputmode="decimal" placeholder="0.75" title="Enter a custom multiplier from 0.01 to 100" aria-describedby="custom-scale-help" data-custom-scale-input />
+                  <span aria-hidden="true">×</span>
+                </div>
+                <button type="submit">Apply</button>
+              </form>
+              <p class="sr-only" id="custom-scale-help" data-scale-status aria-live="polite">Use a preset or enter a custom value from 0.01 to 100, then press Return.</p>
+            </div>
           </div>
           <div data-ingredient-groups>${groups || "<p>Add ingredients in content.js.</p>"}</div>
         </aside>
@@ -422,6 +427,7 @@
     const ingredientContainer = container.querySelector("[data-ingredient-groups]");
     const customScaleForm = container.querySelector("[data-custom-scale-form]");
     const customScaleInput = container.querySelector("[data-custom-scale-input]");
+    const customScaleToggle = container.querySelector("[data-custom-scale-toggle]");
     const scaleStatus = container.querySelector("[data-scale-status]");
     const applyScale = (multiplier, activeButton = null) => {
       container.querySelectorAll("[data-recipe-scale]").forEach((option) => {
@@ -429,6 +435,7 @@
       });
       if (ingredientContainer) ingredientContainer.innerHTML = ingredientGroupsMarkup(recipe, multiplier);
       customScaleForm?.toggleAttribute("data-active", !activeButton);
+      customScaleToggle?.setAttribute("aria-pressed", String(!activeButton));
       if (scaleStatus) scaleStatus.textContent = `Ingredients scaled to ${multiplier}×.`;
     };
 
@@ -436,12 +443,22 @@
       button.addEventListener("click", () => {
         const multiplier = Number(button.dataset.recipeScale) || 1;
         if (customScaleInput) customScaleInput.value = "";
+        if (customScaleForm) customScaleForm.hidden = true;
+        customScaleToggle?.setAttribute("aria-expanded", "false");
         applyScale(multiplier, button);
       });
     });
 
-    customScaleForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
+    customScaleToggle?.addEventListener("click", () => {
+      if (!customScaleForm) return;
+      const willOpen = customScaleForm.hidden;
+      customScaleForm.hidden = !willOpen;
+      customScaleToggle.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) customScaleInput?.focus();
+    });
+
+    const applyCustomScale = () => {
+      if (!customScaleInput?.value) return;
       const multiplier = Number(customScaleInput?.value);
       if (!customScaleInput || !Number.isFinite(multiplier) || multiplier < 0.01 || multiplier > 100) {
         customScaleInput?.setCustomValidity("Enter a scale from 0.01 to 100.");
@@ -450,6 +467,11 @@
       }
       customScaleInput.setCustomValidity("");
       applyScale(multiplier);
+    };
+
+    customScaleForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      applyCustomScale();
     });
 
     customScaleInput?.addEventListener("input", () => customScaleInput.setCustomValidity(""));
