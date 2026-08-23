@@ -43,6 +43,74 @@
     };
   }
 
+  const unicodeFractions = {
+    "¼": 1 / 4,
+    "½": 1 / 2,
+    "¾": 3 / 4,
+    "⅓": 1 / 3,
+    "⅔": 2 / 3,
+    "⅛": 1 / 8,
+    "⅜": 3 / 8,
+    "⅝": 5 / 8,
+    "⅞": 7 / 8,
+  };
+
+  function parseQuantity(value) {
+    const normalized = String(value).trim();
+    if (unicodeFractions[normalized]) return unicodeFractions[normalized];
+    const unicodeMatch = normalized.match(/^(\d+)?([¼½¾⅓⅔⅛⅜⅝⅞])$/);
+    if (unicodeMatch) return Number(unicodeMatch[1] || 0) + unicodeFractions[unicodeMatch[2]];
+    const mixedMatch = normalized.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+    if (mixedMatch) return Number(mixedMatch[1]) + Number(mixedMatch[2]) / Number(mixedMatch[3]);
+    const fractionMatch = normalized.match(/^(\d+)\/(\d+)$/);
+    if (fractionMatch) return Number(fractionMatch[1]) / Number(fractionMatch[2]);
+    const number = Number(normalized);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function formatQuantity(value) {
+    const rounded = Math.round(value * 24) / 24;
+    const whole = Math.floor(rounded);
+    const fraction = rounded - whole;
+    const fractionLabels = [
+      [1 / 8, "⅛"],
+      [1 / 4, "¼"],
+      [1 / 3, "⅓"],
+      [3 / 8, "⅜"],
+      [1 / 2, "½"],
+      [5 / 8, "⅝"],
+      [2 / 3, "⅔"],
+      [3 / 4, "¾"],
+      [7 / 8, "⅞"],
+    ];
+    if (Math.abs(fraction) < 0.001) return String(whole);
+    const match = fractionLabels.find(([amount]) => Math.abs(fraction - amount) < 0.001);
+    if (match) return `${whole || ""}${match[1]}`;
+    return String(Number(rounded.toFixed(2)));
+  }
+
+  function scaleIngredient(item, multiplier) {
+    if (multiplier === 1) return item;
+    const match = String(item).match(/^(\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|[¼½¾⅓⅔⅛⅜⅝⅞])\s+(.+)$/);
+    if (!match) return item;
+
+    const quantity = parseQuantity(match[1]);
+    const remainder = match[2];
+    const scalableUnit = /^(?:g|kg|mg|ml|l|oz|lb|tsp|tbsp|teaspoons?|tablespoons?|cups?|large|medium|small)\b/i;
+    if (quantity === null || !scalableUnit.test(remainder)) return item;
+    return `${formatQuantity(quantity * multiplier)} ${remainder}`;
+  }
+
+  function ingredientGroupsMarkup(recipe, multiplier = 1) {
+    return (recipe.ingredientGroups || [])
+      .map(
+        (group) => `<section class="ingredient-group"><h3>${escapeHTML(group.heading || "Ingredients")}</h3><ul class="ingredient-list">${(group.items || [])
+          .map((item) => `<li>${escapeHTML(scaleIngredient(item, multiplier))}</li>`)
+          .join("")}</ul></section>`,
+      )
+      .join("");
+  }
+
   function isGlutenFree(recipe) {
     return [...(recipe.dietary || []), ...(recipe.tags || [])].some(
       (label) => String(label).toLowerCase() === "gluten-free",
@@ -279,13 +347,7 @@
     }
 
     const index = Math.max(recipes.indexOf(recipe), 0);
-    const groups = (recipe.ingredientGroups || [])
-      .map(
-        (group) => `<section class="ingredient-group"><h3>${escapeHTML(group.heading || "Ingredients")}</h3><ul class="ingredient-list">${(group.items || [])
-          .map((item) => `<li>${escapeHTML(item)}</li>`)
-          .join("")}</ul></section>`,
-      )
-      .join("");
+    const groups = ingredientGroupsMarkup(recipe);
     const directions = (recipe.directions || [])
       .map((direction) => {
         const parts = directionParts(direction);
@@ -317,13 +379,35 @@
         ${imageOrArtwork(recipe, "detail-art")}
       </section>
       <section class="recipe-detail__layout">
-        <aside class="ingredient-panel"><h2>Ingredients</h2>${groups || "<p>Add ingredients in content.js.</p>"}</aside>
+        <aside class="ingredient-panel">
+          <div class="ingredient-panel__heading">
+            <h2>Ingredients</h2>
+            <div class="recipe-scaler" role="group" aria-label="Multiply recipe ingredients">
+              <span>Scale</span>
+              <button type="button" aria-pressed="true" data-recipe-scale="1">1×</button>
+              <button type="button" aria-pressed="false" data-recipe-scale="2">2×</button>
+              <button type="button" aria-pressed="false" data-recipe-scale="3">3×</button>
+            </div>
+          </div>
+          <div data-ingredient-groups>${groups || "<p>Add ingredients in content.js.</p>"}</div>
+        </aside>
         <div class="directions">
           <p class="eyebrow">Method</p><h2>Directions</h2>
           <ol class="directions-list">${directions}</ol>
           ${(notes || source) ? `<aside class="recipe-notes"><h3>Crystal’s notes</h3>${notes ? `<ul>${notes}</ul>` : ""}${source}</aside>` : ""}
         </div>
       </section>`;
+
+    const ingredientContainer = container.querySelector("[data-ingredient-groups]");
+    container.querySelectorAll("[data-recipe-scale]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const multiplier = Number(button.dataset.recipeScale) || 1;
+        container.querySelectorAll("[data-recipe-scale]").forEach((option) => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+        if (ingredientContainer) ingredientContainer.innerHTML = ingredientGroupsMarkup(recipe, multiplier);
+      });
+    });
   }
 
   function initializeMenu() {
