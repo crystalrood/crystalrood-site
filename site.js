@@ -69,24 +69,31 @@
   }
 
   function formatQuantity(value) {
-    const rounded = Math.round(value * 24) / 24;
-    const whole = Math.floor(rounded);
-    const fraction = rounded - whole;
+    const whole = Math.floor(value);
+    const fraction = value - whole;
     const fractionLabels = [
+      [1 / 16, "1/16"],
       [1 / 8, "⅛"],
+      [3 / 16, "3/16"],
       [1 / 4, "¼"],
+      [5 / 16, "5/16"],
       [1 / 3, "⅓"],
       [3 / 8, "⅜"],
+      [7 / 16, "7/16"],
       [1 / 2, "½"],
+      [9 / 16, "9/16"],
       [5 / 8, "⅝"],
       [2 / 3, "⅔"],
+      [11 / 16, "11/16"],
       [3 / 4, "¾"],
+      [13 / 16, "13/16"],
       [7 / 8, "⅞"],
+      [15 / 16, "15/16"],
     ];
     if (Math.abs(fraction) < 0.001) return String(whole);
-    const match = fractionLabels.find(([amount]) => Math.abs(fraction - amount) < 0.001);
-    if (match) return `${whole || ""}${match[1]}`;
-    return String(Number(rounded.toFixed(2)));
+    const match = fractionLabels.find(([amount]) => Math.abs(fraction - amount) < 0.003);
+    if (match) return `${whole ? `${whole} ` : ""}${match[1]}`;
+    return String(Number(value.toFixed(2)));
   }
 
   function scaleIngredient(item, multiplier) {
@@ -98,7 +105,12 @@
     const remainder = match[2];
     const scalableUnit = /^(?:g|kg|mg|ml|l|oz|lb|tsp|tbsp|teaspoons?|tablespoons?|cups?|large|medium|small)\b/i;
     if (quantity === null || !scalableUnit.test(remainder)) return item;
-    return `${formatQuantity(quantity * multiplier)} ${remainder}`;
+    const scaledQuantity = quantity * multiplier;
+    const metricUnit = /^(?:g|kg|mg|ml|l)\b/i;
+    const formattedQuantity = metricUnit.test(remainder)
+      ? String(Number(scaledQuantity.toFixed(2)))
+      : formatQuantity(scaledQuantity);
+    return `${formattedQuantity} ${remainder}`;
   }
 
   function ingredientGroupsMarkup(recipe, multiplier = 1) {
@@ -388,6 +400,15 @@
               <button type="button" aria-pressed="false" data-recipe-scale="2">2×</button>
               <button type="button" aria-pressed="false" data-recipe-scale="3">3×</button>
             </div>
+            <form class="custom-scale" data-custom-scale-form>
+              <label for="custom-recipe-scale">Custom</label>
+              <div class="custom-scale__field">
+                <input id="custom-recipe-scale" name="scale" type="number" min="0.01" max="100" step="any" inputmode="decimal" placeholder="0.75" aria-describedby="custom-scale-help" data-custom-scale-input />
+                <span aria-hidden="true">×</span>
+              </div>
+              <button type="submit">Apply</button>
+            </form>
+            <p class="custom-scale__help" id="custom-scale-help" data-scale-status aria-live="polite">Use a preset or enter any value from 0.01 to 100.</p>
           </div>
           <div data-ingredient-groups>${groups || "<p>Add ingredients in content.js.</p>"}</div>
         </aside>
@@ -399,15 +420,39 @@
       </section>`;
 
     const ingredientContainer = container.querySelector("[data-ingredient-groups]");
+    const customScaleForm = container.querySelector("[data-custom-scale-form]");
+    const customScaleInput = container.querySelector("[data-custom-scale-input]");
+    const scaleStatus = container.querySelector("[data-scale-status]");
+    const applyScale = (multiplier, activeButton = null) => {
+      container.querySelectorAll("[data-recipe-scale]").forEach((option) => {
+        option.setAttribute("aria-pressed", String(option === activeButton));
+      });
+      if (ingredientContainer) ingredientContainer.innerHTML = ingredientGroupsMarkup(recipe, multiplier);
+      customScaleForm?.toggleAttribute("data-active", !activeButton);
+      if (scaleStatus) scaleStatus.textContent = `Ingredients scaled to ${multiplier}×.`;
+    };
+
     container.querySelectorAll("[data-recipe-scale]").forEach((button) => {
       button.addEventListener("click", () => {
         const multiplier = Number(button.dataset.recipeScale) || 1;
-        container.querySelectorAll("[data-recipe-scale]").forEach((option) => {
-          option.setAttribute("aria-pressed", String(option === button));
-        });
-        if (ingredientContainer) ingredientContainer.innerHTML = ingredientGroupsMarkup(recipe, multiplier);
+        if (customScaleInput) customScaleInput.value = "";
+        applyScale(multiplier, button);
       });
     });
+
+    customScaleForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const multiplier = Number(customScaleInput?.value);
+      if (!customScaleInput || !Number.isFinite(multiplier) || multiplier < 0.01 || multiplier > 100) {
+        customScaleInput?.setCustomValidity("Enter a scale from 0.01 to 100.");
+        customScaleInput?.reportValidity();
+        return;
+      }
+      customScaleInput.setCustomValidity("");
+      applyScale(multiplier);
+    });
+
+    customScaleInput?.addEventListener("input", () => customScaleInput.setCustomValidity(""));
   }
 
   function initializeMenu() {

@@ -1075,6 +1075,81 @@ h2 {
   color: white;
 }
 
+.custom-scale {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  gap: 7px;
+}
+
+.custom-scale > label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.custom-scale__field {
+  display: flex;
+  align-items: center;
+  width: 86px;
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.custom-scale__field:focus-within,
+.custom-scale[data-active] .custom-scale__field {
+  border-color: var(--rose);
+}
+
+.custom-scale input {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.custom-scale input::placeholder {
+  color: var(--muted);
+}
+
+.custom-scale__field > span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.custom-scale > button {
+  padding: 5px 12px;
+  border: 1px solid var(--rose);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rose-dark);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.custom-scale > button:hover,
+.custom-scale > button:focus-visible {
+  background: var(--rose);
+  color: white;
+}
+
+.custom-scale__help {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
 .ingredient-group + .ingredient-group {
   margin-top: 26px;
 }
