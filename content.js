@@ -59,13 +59,18 @@
       imageAlt: "Gluten-free sandwich loaf",
       ingredientGroups: [
         {
-          heading: "Loaf",
+          heading: "Dry ingredients",
           items: [
             "300 g Caputo gluten-free flour",
-            "270 g warm water (about 100°F/38°C)",
             "7 g instant yeast",
-            "12 g sugar or honey",
+            "12 g sugar (or use the same weight of honey with the wet ingredients)",
             "6 g fine salt",
+          ],
+        },
+        {
+          heading: "Wet ingredients",
+          items: [
+            "270 g warm water (about 100°F/38°C)",
             "20 g olive oil, plus more for greasing and brushing",
             "1 large egg, at room temperature",
             "1 tsp apple cider vinegar",
@@ -79,7 +84,7 @@
         },
         {
           heading: "Mix the dough",
-          text: "Combine the flour, yeast, sugar, and salt. Add the water, egg, 20 g olive oil, and vinegar, then beat with a stand mixer or sturdy hand mixer for 3–4 minutes. The dough should resemble thick, sticky cake batter; do not add more flour.",
+          text: "Combine the flour, yeast, salt, and sugar if using. Add the water, egg, 20 g olive oil, vinegar, and honey if using, then beat with a stand mixer or sturdy hand mixer for 3–4 minutes. The dough should resemble thick, sticky cake batter; do not add more flour.",
         },
         {
           heading: "Fill the pan",
@@ -136,11 +141,16 @@
       imageAlt: "Decadent gluten-free chocolate chip cookies",
       ingredientGroups: [
         {
-          heading: "Cookie dough",
+          heading: "Dry ingredients",
           items: [
             "315 g Caputo Fioreglut",
             "1 tsp baking soda",
             "1 tsp fine sea salt",
+          ],
+        },
+        {
+          heading: "Wet ingredients and sugars",
+          items: [
             "226 g unsalted butter, room temperature",
             "30 g almond butter",
             "140 g light brown sugar",
@@ -149,8 +159,11 @@
             "2 large egg yolks",
             "2 tsp vanilla",
             "¼ tsp almond extract",
-            "280 g dark chocolate",
           ],
+        },
+        {
+          heading: "Mix-in",
+          items: ["280 g dark chocolate"],
         },
         {
           heading: "For finishing",
@@ -213,12 +226,17 @@
       imageAlt: "Gluten-free pan pizza baked in the Wonder Oven",
       ingredientGroups: [
         {
-          heading: "Dough",
+          heading: "Dry ingredients",
           items: [
             "250 g Caputo gluten-free flour",
             "8 g instant yeast",
             "10 g sugar",
             "8 g fine salt",
+          ],
+        },
+        {
+          heading: "Wet ingredients",
+          items: [
             "200 g water",
             "15 g Olitalia extra-virgin olive oil, plus more for the bowl",
           ],
@@ -271,9 +289,9 @@
     {
       id: "recipe-004",
       slug: "microwave-chipotle-style-queso-blanco",
-      title: "Easy Microwave Chipotle-Style Queso Blanco",
+      title: "Chipotle-style queso blanco",
       eyebrow: "Dip",
-      summary: "Creamy white cheddar and Monterey Jack queso with tomatoes and green chiles. Made in the microwave with one can of evaporated milk.",
+      summary: "Creamy white cheddar and Monterey Jack queso with tomatoes and green chiles. Both methods use one can of evaporated milk.",
       description:
         "An easy Chipotle-inspired queso blanco made with bagged shredded cheese and a full 12 fl oz can of evaporated milk.",
       category: "Dip",
@@ -288,7 +306,7 @@
       oven: "",
       featured: false,
       publishedDate: null,
-      tags: ["Dip", "Microwave"],
+      tags: ["Dip", "Microwave", "Stovetop"],
       dietary: [],
       image: "",
       imageAlt: "",
@@ -306,6 +324,7 @@
           ],
         },
       ],
+      directionsHeading: "Microwave",
       directions: [
         {
           heading: "Mix the base",
@@ -324,6 +343,27 @@
           text: "Stir in the drained tomatoes and green chiles, optional chipotle powder, and salt to taste. If the queso is too thick, stir in a splash of milk. Serve warm.",
         },
       ],
+      alternativeMethod: {
+        heading: "Stovetop",
+        directions: [
+          {
+            heading: "Mix the base",
+            text: "Whisk the cold evaporated milk and cornstarch in a small saucepan until smooth.",
+          },
+          {
+            heading: "Thicken the base",
+            text: "Bring to a gentle simmer over medium heat, whisking frequently. Whisk for about 1 minute, until slightly thickened.",
+          },
+          {
+            heading: "Melt the cheese",
+            text: "Take the pan off the heat. Stir in the cheeses a handful at a time until smooth. If needed, return the pan to low heat briefly, stirring just until the cheese melts.",
+          },
+          {
+            heading: "Season and serve",
+            text: "Stir in the drained tomatoes and green chiles, optional chipotle powder, and salt to taste. If the queso is too thick, stir in a splash of milk. Serve warm.",
+          },
+        ],
+      },
       notes: [
         "The full batch uses one 12 fl oz can of evaporated milk. A scant ¼ teaspoon is an easy way to measure the optional chipotle powder.",
         "For a smaller batch, use 1 cup evaporated milk, 2 teaspoons cornstarch, 4 oz each of white cheddar and Monterey Jack, ¼ cup drained diced tomatoes with green chiles, and ⅛ teaspoon chipotle powder if you like. Makes about 2 cups.",

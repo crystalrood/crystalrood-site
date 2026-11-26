@@ -43,6 +43,14 @@
     };
   }
 
+  function directionListMarkup(directions) {
+    const steps = (directions || []).map((direction) => {
+      const parts = directionParts(direction);
+      return `<li>${parts.heading ? `<strong>${escapeHTML(parts.heading)}.</strong> ` : ""}${escapeHTML(parts.text)}</li>`;
+    });
+    return `<ol class="directions-list">${steps.join("")}</ol>`;
+  }
+
   const unicodeFractions = {
     "¼": 1 / 4,
     "½": 1 / 2,
@@ -360,12 +368,7 @@
 
     const index = Math.max(recipes.indexOf(recipe), 0);
     const groups = ingredientGroupsMarkup(recipe);
-    const directions = (recipe.directions || [])
-      .map((direction) => {
-        const parts = directionParts(direction);
-        return `<li>${parts.heading ? `<strong>${escapeHTML(parts.heading)}.</strong> ` : ""}${escapeHTML(parts.text)}</li>`;
-      })
-      .join("");
+    const alternativeMethod = recipe.alternativeMethod;
     const notes = (recipe.notes || []).map((note) => `<li>${escapeHTML(note)}</li>`).join("");
     const sourceURL = safeURL(recipe.source?.url);
     const source = recipe.source?.label
@@ -419,7 +422,11 @@
         </aside>
         <div class="directions">
           <p class="eyebrow">Method</p><h2>Directions</h2>
-          <ol class="directions-list">${directions}</ol>
+          ${recipe.directionsHeading ? `<h3>${escapeHTML(recipe.directionsHeading)}</h3>` : ""}
+          ${directionListMarkup(recipe.directions)}
+          ${alternativeMethod ? `
+            <h3>${escapeHTML(alternativeMethod.heading)}</h3>
+            ${directionListMarkup(alternativeMethod.directions)}` : ""}
           ${(notes || source) ? `<aside class="recipe-notes"><h3>Crystal’s notes</h3>${notes ? `<ul>${notes}</ul>` : ""}${source}</aside>` : ""}
         </div>
       </section>`;
