@@ -304,17 +304,17 @@
       servings: null,
       difficulty: "Easy",
       oven: "",
-      featured: false,
+      featured: true,
       publishedDate: null,
-      tags: ["Dip", "Microwave", "Stovetop"],
-      dietary: [],
+      tags: ["Gluten-free", "Dip", "Microwave", "Stovetop"],
+      dietary: ["Gluten-free"],
       image: "",
       imageAlt: "",
       ingredientGroups: [
         {
           heading: "Queso",
           items: [
-            "1½ cups evaporated milk",
+            "12 fl oz evaporated milk",
             "1 tablespoon cornstarch",
             "6 oz shredded white cheddar",
             "6 oz shredded Monterey Jack",

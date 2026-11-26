@@ -111,7 +111,7 @@
 
     const quantity = parseQuantity(match[1]);
     const remainder = match[2];
-    const scalableUnit = /^(?:g|kg|mg|ml|l|oz|lb|tsp|tbsp|teaspoons?|tablespoons?|cups?|large|medium|small)\b/i;
+    const scalableUnit = /^(?:g|kg|mg|ml|l|fl oz|oz|lb|tsp|tbsp|teaspoons?|tablespoons?|cups?|large|medium|small)\b/i;
     if (quantity === null || !scalableUnit.test(remainder)) return item;
     const scaledQuantity = quantity * multiplier;
     const metricUnit = /^(?:g|kg|mg|ml|l)\b/i;
@@ -197,7 +197,7 @@
     const projectContainer = document.querySelector("[data-featured-projects]");
     const recipeContainer = document.querySelector("[data-featured-recipes]");
     const featuredProjects = projects.filter((item) => item.featured).slice(0, 2);
-    const featuredRecipes = recipes.filter((item) => item.featured).slice(0, 3);
+    const featuredRecipes = recipes.filter((item) => item.featured).slice(0, 4);
 
     if (projectContainer) {
       projectContainer.innerHTML = featuredProjects.length
