@@ -268,6 +268,70 @@
       source: { label: "", url: "" },
       placeholder: false,
     },
+    {
+      id: "recipe-004",
+      slug: "microwave-chipotle-style-queso-blanco",
+      title: "Easy Microwave Chipotle-Style Queso Blanco",
+      eyebrow: "Dip",
+      summary: "Creamy white cheddar and Monterey Jack queso with tomatoes and green chiles. Made in the microwave with one can of evaporated milk.",
+      description:
+        "An easy Chipotle-inspired queso blanco made with bagged shredded cheese and a full 12 fl oz can of evaporated milk.",
+      category: "Dip",
+      cuisine: "",
+      timeLabel: "About 10 min",
+      prepMinutes: null,
+      cookMinutes: null,
+      totalMinutes: 10,
+      yield: "About 3 cups",
+      servings: null,
+      difficulty: "Easy",
+      oven: "",
+      featured: false,
+      publishedDate: null,
+      tags: ["Dip", "Microwave"],
+      dietary: [],
+      image: "",
+      imageAlt: "",
+      ingredientGroups: [
+        {
+          heading: "Queso",
+          items: [
+            "1½ cups evaporated milk",
+            "1 tablespoon cornstarch",
+            "6 oz shredded white cheddar",
+            "6 oz shredded Monterey Jack",
+            "6 tablespoons canned diced tomatoes with green chiles, well drained",
+            "3/16 teaspoon chipotle powder, optional",
+            "Salt to taste",
+          ],
+        },
+      ],
+      directions: [
+        {
+          heading: "Mix the base",
+          text: "Whisk the cold evaporated milk and cornstarch in a large microwave-safe bowl until smooth.",
+        },
+        {
+          heading: "Thicken in the microwave",
+          text: "Microwave on high for 60 seconds and whisk. Continue in 30-second bursts, whisking each time, until the mixture starts to bubble and thickens slightly.",
+        },
+        {
+          heading: "Melt the cheese",
+          text: "Stir in the cheeses a handful at a time, letting each addition melt. If the cheese needs more heat, microwave in 15-second bursts, stirring well between each.",
+        },
+        {
+          heading: "Season and serve",
+          text: "Stir in the drained tomatoes and green chiles, optional chipotle powder, and salt to taste. If the queso is too thick, stir in a splash of milk. Serve warm.",
+        },
+      ],
+      notes: [
+        "The full batch uses one 12 fl oz can of evaporated milk. A scant ¼ teaspoon is an easy way to measure the optional chipotle powder.",
+        "For a smaller batch, use 1 cup evaporated milk, 2 teaspoons cornstarch, 4 oz each of white cheddar and Monterey Jack, ¼ cup drained diced tomatoes with green chiles, and ⅛ teaspoon chipotle powder if you like. Makes about 2 cups.",
+        "Bagged shredded cheese works well. Stir it in gradually and keep the heat gentle once the cheese goes in.",
+      ],
+      source: { label: "", url: "" },
+      placeholder: false,
+    },
   ];
 
   global.CRYSTAL_ROOD_CONTENT = { siteProfile, projects, recipes };
